@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>ASTRA RATE</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#252d40;--muted:#8d98ad;--text:#f4f6fb;--accent:#a78bfa;--green:#55d6a5;--red:#ff7777}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#242044 0%,var(--bg) 55%);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    .wrap{max-width:760px;margin:0 auto;padding:28px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    .brand{font-weight:850;letter-spacing:.18em;font-size:19px}.brand span{color:var(--accent)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 10px}
+    h1{font-size:30px;line-height:1.12;margin:0 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0 0 24px}
+    .card{background:linear-gradient(180deg,rgba(23,29,45,.96),rgba(17,21,34,.96));border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 40px #0002}
+    .section-title{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#c5cce0;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
+    input{width:100%;border:1px solid var(--line);background:#0b0f19;color:var(--text);border-radius:12px;padding:13px 14px;font:inherit;outline:none}
+    input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a78bfa22}
+    .rate-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+    .rate-row:first-of-type{border-top:0}.rate-label{color:var(--muted);font-size:13px}.rate-value{font-weight:700;font-variant-numeric:tabular-nums}
+    .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#68738a}.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+    .hero{background:linear-gradient(135deg,#211c3b,#151c2d);border-color:#51417a}.hero .big{font-size:42px;font-weight:850;letter-spacing:-.05em;color:#d4c6ff;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+    .hero .caption{font-size:12px;color:#b1a6d0;text-transform:uppercase;letter-spacing:.12em}.hero .small{color:#b6bfd1;font-size:13px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:12px;padding:12px 16px;font-weight:750;font-size:14px;cursor:pointer;background:var(--accent);color:#171126}
+    button.secondary{background:#242b3d;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+    .error{color:#ffaaaa;font-size:13px;margin-top:10px;display:none}.foot{color:var(--muted);font-size:11px;line-height:1.55;margin-top:18px}
+    .pill{font-size:11px;color:#b8c2d7;background:#252d40;padding:4px 8px;border-radius:99px}
+    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.total{background:#0c111d;border:1px solid var(--line);border-radius:13px;padding:12px}.total span{display:block;color:var(--muted);font-size:11px}.total b{display:block;margin-top:5px;font-size:16px;font-variant-numeric:tabular-nums}
+    @media(max-width:540px){.wrap{padding:22px 14px 36px}h1{font-size:26px}.grid{grid-template-columns:1fr}.hero .big{font-size:37px}.totals{grid-template-columns:1fr 1fr}.card{padding:17px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top"><div class="brand">ASTRA <span>RATE</span></div><div class="tag">STARS COST CALCULATOR</div></div>
+    <h1>Калькулятор себестоимости</h1>
+    <p class="sub">Автоматические котировки Fragment и Bybit + твой курс покупки USDT.</p>
+
+    <section class="card">
+      <div class="section-title">Параметры расчёта</div>
+      <div class="grid">
+        <div class="field"><label for="amount">Количество Stars для котировки</label><input id="amount" type="number" min="50" max="1000000" step="1" value="2500"></div>
+        <div class="field"><label for="usdtRub">Твой курс покупки 1 USDT (₽)</label><input id="usdtRub" type="number" min="0" step="0.0001" placeholder="Например, 87.20"></div>
+      </div>
+      <div class="foot">Курс USDT сохраняется в этом браузере на устройстве. Минимальный размер котировки Fragment — 50 Stars.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Рыночные курсы <span class="pill">AUTO</span></div>
+      <div class="rate-row"><div><div class="rate-label">Fragment · цена выбранного количества</div><div class="status" id="fragmentStatus"><i class="dot"></i><span>Ожидание обновления</span></div></div><div class="rate-value" id="fragmentPrice">— GRAM</div></div>
+      <div class="rate-row"><div><div class="rate-label">Bybit · GRAM / USDT (Spot)</div><div class="status" id="bybitStatus"><i class="dot"></i><span>Ожидание обновления</span></div></div><div class="rate-value" id="gramPrice">— USDT</div></div>
+      <div class="rate-row"><div class="rate-label">Последнее обновление</div><div class="rate-value" id="updatedAt">—</div></div>
+      <div class="actions"><button id="refresh">Обновить курсы</button><button class="secondary" id="openFragment">Открыть Fragment</button><button class="secondary" id="openBybit">Открыть Bybit</button></div>
+      <div class="error" id="error"></div>
+    </section>
+
+    <section class="card hero">
+      <div class="caption">Себестоимость одной Telegram Star</div>
+      <div class="big" id="oneStar">— ₽</div>
+      <div class="small" id="unitDetails">Заполни курс USDT и дождись загрузки котировок.</div>
+      <div class="totals">
+        <div class="total"><span>100 Stars</span><b id="total100">— ₽</b></div>
+        <div class="total"><span>1 000 Stars</span><b id="total1000">— ₽</b></div>
+        <div class="total"><span id="customLabel">2 500 Stars</span><b id="customTotal">— ₽</b></div>
+      </div>
+    </section>
+    <div class="foot">
+      Источники: сторонний Fragment price API и официальный публичный Bybit V5 API. Fragment API не является официальным API Telegram/Fragment. Этот калькулятор только читает цены: он не подключается к кошельку, не покупает Stars и не запрашивает seed-фразы или API-ключи. Котировки могут быть недоступны или устареть; перед закупкой сверяй итоговую сумму с фактическим чекаутом.
+    </div>
+  </main>
+<script>
+  const $ = id => document.getElementById(id);
+  let rates = null;
+  const money = (n, digits=4) => Number(n).toLocaleString("ru-RU",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const amount = () => Math.floor(Number($("amount").value));
+  const usdtRub = () => Number($("usdtRub").value);
+  function setStatus(id, text, state) {
+    const el=$(id); el.innerHTML=`<i class="dot ${state||""}"></i><span>${text}</span>`;
+  }
+  function calculate() {
+    const a=amount(), rub=usdtRub();
+    if (!rates || !Number.isFinite(rub) || rub<=0 || !Number.isFinite(a) || a<50) {
+      $("oneStar").textContent="— ₽"; $("total100").textContent="— ₽"; $("total1000").textContent="— ₽"; $("customTotal").textContent="— ₽";
+      $("unitDetails").textContent="Укажи корректный курс USDT в рублях.";
+      $("customLabel").textContent=(Number.isFinite(a)&&a>0? a.toLocaleString("ru-RU"):"—")+" Stars";
+      return;
+    }
+    const gramPerStar=rates.fragmentGramTotal/a;
+    const usdtPerStar=gramPerStar*rates.gramUsdt;
+    const rubPerStar=usdtPerStar*rub;
+    $("oneStar").textContent=money(rubPerStar,4)+" ₽";
+    $("unitDetails").textContent=`1 Star = ${money(gramPerStar,8)} GRAM = ${money(usdtPerStar,8)} USDT`;
+    $("total100").textContent=money(rubPerStar*100,2)+" ₽";
+    $("total1000").textContent=money(rubPerStar*1000,2)+" ₽";
+    $("customLabel").textContent=a.toLocaleString("ru-RU")+" Stars";
+    $("customTotal").textContent=money(rubPerStar*a,2)+" ₽";
+  }
+  async function refresh() {
+    const a=amount();
+    if (!Number.isFinite(a)||a<50||a>1000000) {
+      $("error").style.display="block"; $("error").textContent="Укажи количество от 50 до 1 000 000 Stars."; return;
+    }
+    const btn=$("refresh"); btn.disabled=true; btn.textContent="Обновление…";
+    $("error").style.display="none";
+    setStatus("fragmentStatus","Загрузка…","");
+    setStatus("bybitStatus","Загрузка…","");
+    try {
+      const response=await fetch(`/api/rates?amount=${a}`,{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok) throw new Error(data.error||"Ошибка получения курсов");
+      rates=data;
+      $("fragmentPrice").textContent=money(data.fragmentGramTotal,6)+" GRAM";
+      $("gramPrice").textContent=money(data.gramUsdt,6)+" USDT";
+      $("updatedAt").textContent=new Date(data.updatedAt).toLocaleString("ru-RU");
+      setStatus("fragmentStatus",data.fragmentStale?"Последняя сохранённая цена (stale)":"Получено автоматически",data.fragmentStale?"bad":"ok");
+      setStatus("bybitStatus","Получено автоматически","ok");
+      calculate();
+    } catch(e) {
+      $("error").style.display="block";
+      $("error").textContent=e.message+" Не подставляем старые курсы как актуальные — попробуй обновить позже.";
+      setStatus("fragmentStatus","Нет свежих данных","bad");
+      setStatus("bybitStatus","Нет свежих данных","bad");
+    } finally { btn.disabled=false; btn.textContent="Обновить курсы"; }
+  }
+  $("usdtRub").value=localStorage.getItem("astra_usdt_rub")||"";
+  $("usdtRub").addEventListener("input",()=>{localStorage.setItem("astra_usdt_rub",$("usdtRub").value);calculate();});
+  $("amount").addEventListener("change",refresh);
+  $("amount").addEventListener("input",calculate);
+  $("refresh").addEventListener("click",refresh);
+  $("openFragment").addEventListener("click",()=>window.open(`https://fragment.com/stars/buy?quantity=${amount()}`,"_blank"));
+  $("openBybit").addEventListener("click",()=>window.open("https://www.bybit.com/trade/spot/GRAM/USDT","_blank"));
+  refresh();
+  setInterval(refresh,60000);
+</script>
+</body>
+</html>
