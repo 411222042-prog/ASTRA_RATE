@@ -78,7 +78,9 @@
   }
   function calculate() {
     const a=amount(), rub=usdtRub();
-    if (!rates || !Number.isFinite(rub) || rub<=0 || !Number.isFinite(a) || a<50) {
+    if (!rates || !Number.isFinite(rates.fragmentGramTotal) || rates.fragmentGramTotal<=0 ||
+        !Number.isFinite(rates.gramUsdt) || rates.gramUsdt<=0 ||
+        !Number.isFinite(rub) || rub<=0 || !Number.isFinite(a) || a<50) {
       $("oneStar").textContent="— ₽"; $("total100").textContent="— ₽"; $("total1000").textContent="— ₽"; $("customTotal").textContent="— ₽";
       $("unitDetails").textContent="Укажи корректный курс USDT в рублях.";
       $("customLabel").textContent=(Number.isFinite(a)&&a>0? a.toLocaleString("ru-RU"):"—")+" Stars";
@@ -106,19 +108,46 @@
     try {
       const response=await fetch(`/api/rates?amount=${a}`,{cache:"no-store"});
       const data=await response.json();
-      if(!response.ok) throw new Error(data.error||"Ошибка получения курсов");
-      rates=data;
-      $("fragmentPrice").textContent=money(data.fragmentGramTotal,6)+" GRAM";
-      $("gramPrice").textContent=money(data.gramUsdt,6)+" USDT";
+
+      if (data.fragment?.ok) {
+        rates = rates || {};
+        rates.fragmentGramTotal = data.fragment.fragmentGramTotal;
+        rates.fragmentStale = data.fragment.fragmentStale;
+        $("fragmentPrice").textContent=money(data.fragment.fragmentGramTotal,6)+" GRAM";
+        setStatus("fragmentStatus",data.fragment.fragmentStale?"Последняя сохранённая цена (stale)":"Получено автоматически",data.fragment.fragmentStale?"bad":"ok");
+      } else {
+        if (rates) rates.fragmentGramTotal = null;
+        $("fragmentPrice").textContent="— GRAM";
+        setStatus("fragmentStatus",data.fragment?.error||"Нет свежих данных","bad");
+      }
+
+      if (data.bybit?.ok) {
+        rates = rates || {};
+        rates.gramUsdt = data.bybit.gramUsdt;
+        $("gramPrice").textContent=money(data.bybit.gramUsdt,6)+" USDT";
+        setStatus("bybitStatus",`Получено автоматически (${new URL(data.bybit.bybitSource).hostname})`,"ok");
+      } else {
+        if (rates) rates.gramUsdt = null;
+        $("gramPrice").textContent="— USDT";
+        setStatus("bybitStatus",data.bybit?.error||"Нет свежих данных","bad");
+      }
+
       $("updatedAt").textContent=new Date(data.updatedAt).toLocaleString("ru-RU");
-      setStatus("fragmentStatus",data.fragmentStale?"Последняя сохранённая цена (stale)":"Получено автоматически",data.fragmentStale?"bad":"ok");
-      setStatus("bybitStatus","Получено автоматически","ok");
+      if (data.fragment?.ok && data.bybit?.ok) {
+        $("error").style.display="none";
+      } else {
+        const issues=[];
+        if (!data.fragment?.ok) issues.push("Fragment: "+(data.fragment?.error||"ошибка"));
+        if (!data.bybit?.ok) issues.push("Bybit: "+(data.bybit?.error||"ошибка"));
+        $("error").style.display="block";
+        $("error").textContent=issues.join(" · ");
+      }
       calculate();
     } catch(e) {
       $("error").style.display="block";
-      $("error").textContent=e.message+" Не подставляем старые курсы как актуальные — попробуй обновить позже.";
-      setStatus("fragmentStatus","Нет свежих данных","bad");
-      setStatus("bybitStatus","Нет свежих данных","bad");
+      $("error").textContent=e.message+" Попробуй обновить позже.";
+      setStatus("fragmentStatus","Ошибка соединения","bad");
+      setStatus("bybitStatus","Ошибка соединения","bad");
     } finally { btn.disabled=false; btn.textContent="Обновить курсы"; }
   }
   $("usdtRub").value=localStorage.getItem("astra_usdt_rub")||"";

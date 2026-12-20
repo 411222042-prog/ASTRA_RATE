@@ -1,16 +1,10 @@
 {
   "name": "astra-rate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "ASTRA RATE Telegram Stars cost calculator",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^4.21.2"
-  }
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" }
 }
